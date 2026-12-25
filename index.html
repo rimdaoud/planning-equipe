@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Planning Équipe — Gestion du temps de travail</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Barre latérale / En-tête supérieur -->
+    <header class="topbar no-print">
+      <div class="topbar-left">
+        <div class="brand">
+          <div class="brand-mark" id="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="3"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+              <path d="M8 15h3"></path>
+              <path d="M13 15h3"></path>
+              <path d="M8 18h5"></path>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <div class="company-switcher" role="group" aria-label="Permuter entre vos deux entreprises">
+              <button type="button" class="company-btn active" data-company-id="company-1" aria-pressed="true">
+                <span class="company-dot" style="background:#2563eb"></span>
+                <span class="company-btn-name" id="company-name-1">Entreprise 1</span>
+              </button>
+              <button type="button" class="company-btn" data-company-id="company-2" aria-pressed="false">
+                <span class="company-dot" style="background:#059669"></span>
+                <span class="company-btn-name" id="company-name-2">Entreprise 2</span>
+              </button>
+            </div>
+            <span class="brand-subtitle">
+              <span class="save-dot" id="save-indicator" title="Sauvegarde locale active"></span>
+              <span id="save-text">Autonome · Sauvegarde locale</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="main-nav" aria-label="Navigation principale">
+        <button class="nav-tab active" data-view="week" type="button">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="10" x2="9" y2="22"/><line x1="15" y1="10" x2="15" y2="22"/></svg>
+          Semaine
+        </button>
+        <button class="nav-tab" data-view="day" type="button">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+          Journée
+        </button>
+        <button class="nav-tab" data-view="month" type="button">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Mois
+        </button>
+        <button class="nav-tab" data-view="team" type="button">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Équipe <span class="nav-count" id="team-count-badge">10</span>
+        </button>
+        <button class="nav-tab" data-view="settings" type="button">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Modèles & Réglages
+        </button>
+      </nav>
+
+      <div class="topbar-right">
+        <button class="btn-icon" id="btn-undo" type="button" title="Annuler (Ctrl+Z)" disabled>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+        </button>
+        <button class="btn-icon" id="btn-redo" type="button" title="Rétablir (Ctrl+Y)" disabled>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>
+        </button>
+
+        <div class="dropdown">
+          <button class="btn btn-secondary" id="btn-export-menu" type="button" aria-haspopup="true" aria-expanded="false">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Données
+          </button>
+          <div class="dropdown-menu" id="export-menu">
+            <button type="button" id="action-export-json">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Sauvegarder en fichier (.json)
+            </button>
+            <button type="button" id="action-import-json">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Importer une sauvegarde (.json)
+            </button>
+            <div class="dropdown-divider"></div>
+            <button type="button" id="action-export-csv">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+              Exporter la semaine (.csv / Excel)
+            </button>
+            <button type="button" id="action-print">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              Imprimer / Exporter en PDF
+            </button>
+          </div>
+        </div>
+        <input type="file" id="import-file-input" accept=".json,application/json" hidden />
+      </div>
+    </header>
+
+    <!-- Bandeau d'accueil / données d'exemple -->
+    <div id="demo-banner" class="demo-banner no-print" hidden>
+      <div class="demo-banner-text">
+        <strong>Bienvenue !</strong> Vous pouvez permuter entre vos deux entreprises à tout moment en haut à gauche. Chacune possède son propre planning, son équipe, ses modèles et ses réglages, enregistrés automatiquement dans votre navigateur.
+      </div>
+      <div class="demo-banner-actions">
+        <button class="btn btn-sm btn-secondary" id="btn-clear-demo" type="button">Partir d'une feuille blanche</button>
+        <button class="btn btn-sm btn-ghost" id="btn-dismiss-demo" type="button">Compris</button>
+      </div>
+    </div>
+
+    <!-- Contenu principal -->
+    <main class="main-content">
+      <!-- ==================== VUE SEMAINE ==================== -->
+      <section id="view-week" class="view active">
+        <!-- En-tête imprimable -->
+        <div class="print-header print-only">
+          <div class="print-title-block">
+            <h1 id="print-establishment">Mon Établissement</h1>
+            <p id="print-period">Planning hebdomadaire</p>
+          </div>
+          <div class="print-meta" id="print-meta"></div>
+        </div>
+
+        <!-- Bandeau entreprise active -->
+        <div class="active-company-bar no-print">
+          <div class="active-company-heading">
+            <span class="company-dot company-dot-lg" id="home-company-dot" style="background:#2563eb"></span>
+            <h1 id="establishment-name-display" class="active-company-title">Entreprise 1</h1>
+            <span class="active-company-meta" id="home-company-meta">10 employés</span>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-rename-company" title="Renommer ou paramétrer cette entreprise">
+            Paramétrer
+          </button>
+        </div>
+
+        <!-- Barre d'outils date + actions -->
+        <div class="toolbar no-print">
+          <div class="date-nav">
+            <button class="btn-icon" id="week-prev" type="button" title="Semaine précédente">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <button class="btn btn-secondary btn-sm" id="week-today" type="button">Aujourd'hui</button>
+            <div class="date-label-wrap">
+              <span class="week-badge" id="week-number-badge">S51</span>
+              <span class="date-label" id="week-range-label">14 – 20 décembre 2026</span>
+            </div>
+            <button class="btn-icon" id="week-next" type="button" title="Semaine suivante">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+            <input type="date" id="week-date-picker" class="date-picker-input" title="Aller à une date" />
+          </div>
+
+          <div class="toolbar-actions">
+            <div class="search-wrap">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="search" id="employee-filter" placeholder="Filtrer un employé..." />
+            </div>
+            <button class="btn btn-secondary btn-sm" id="btn-copy-prev-week" type="button" title="Copier le planning de la semaine précédente vers cette semaine">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              Copier S-1
+            </button>
+            <button class="btn btn-secondary btn-sm" id="btn-fill-sample" type="button" title="Générer un exemple équilibré sur cette semaine">
+              Exemple
+            </button>
+            <button class="btn btn-secondary btn-sm btn-danger-subtle" id="btn-clear-week" type="button" title="Effacer tous les créneaux de cette semaine">
+              Effacer
+            </button>
+            <button class="btn btn-primary btn-sm" id="btn-print-quick" type="button">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              Imprimer
+            </button>
+          </div>
+        </div>
+
+        <!-- Cartes de synthèse -->
+        <div class="kpi-strip no-print">
+          <div class="kpi-card">
+            <span class="kpi-label">Heures planifiées</span>
+            <div class="kpi-value-row">
+              <span class="kpi-value" id="kpi-total-hours">0h</span>
+              <span class="kpi-sub" id="kpi-contract-hours">/ 350h contrat</span>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Employés planifiés</span>
+            <div class="kpi-value-row">
+              <span class="kpi-value" id="kpi-active-employees">0/10</span>
+              <span class="kpi-sub" id="kpi-shifts-count">0 créneaux</span>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Heures sup. estimées</span>
+            <div class="kpi-value-row">
+              <span class="kpi-value" id="kpi-overtime">0h</span>
+              <span class="kpi-sub" id="kpi-overtime-sub">au-delà du contrat</span>
+            </div>
+          </div>
+          <button class="kpi-card kpi-alert-card" id="kpi-alerts-btn" type="button">
+            <span class="kpi-label">Alertes & conformité</span>
+            <div class="kpi-value-row">
+              <span class="kpi-value" id="kpi-alerts-count">0</span>
+              <span class="kpi-sub" id="kpi-alerts-sub">Aucune alerte</span>
+            </div>
+          </button>
+        </div>
+
+        <!-- Barre Pinceau rapide -->
+        <div class="paint-bar no-print" aria-label="Pinceau rapide">
+          <div class="paint-bar-label">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/></svg>
+            <span>Saisie rapide :</span>
+          </div>
+          <div class="paint-chips" id="paint-chips"></div>
+          <span class="paint-hint" id="paint-hint">Cliquez une case pour éditer · Glissez un créneau pour le déplacer (Alt pour copier)</span>
+        </div>
+
+        <!-- Grille hebdomadaire -->
+        <div class="grid-card">
+          <div class="grid-scroll">
+            <table class="schedule-table" id="week-table">
+              <thead>
+                <tr id="week-table-head"></tr>
+              </thead>
+              <tbody id="week-table-body"></tbody>
+              <tfoot>
+                <tr id="week-table-foot"></tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+
+        <!-- Panneau Alertes dépliable -->
+        <div class="alerts-panel no-print" id="alerts-panel" hidden>
+          <div class="alerts-panel-header">
+            <h3>Points de vigilance de la semaine</h3>
+            <button class="btn-icon" id="alerts-panel-close" type="button" title="Fermer">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+          <ul class="alerts-list" id="alerts-list"></ul>
+        </div>
+      </section>
+
+      <!-- ==================== VUE JOURNÉE ==================== -->
+      <section id="view-day" class="view">
+        <div class="toolbar no-print">
+          <div class="date-nav">
+            <button class="btn-icon" id="day-prev" type="button" title="Jour précédent">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <button class="btn btn-secondary btn-sm" id="day-today" type="button">Aujourd'hui</button>
+            <span class="date-label" id="day-label">Samedi 19 décembre 2026</span>
+            <button class="btn-icon" id="day-next" type="button" title="Jour suivant">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+            <input type="date" id="day-date-picker" class="date-picker-input" title="Choisir une date" />
+          </div>
+          <div class="toolbar-actions">
+            <span class="timeline-legend-item no-print">
+              <span class="timeline-legend-swatch" aria-hidden="true"></span>
+              Pause
+            </span>
+            <span class="day-summary-pill" id="day-summary-pill">0 présents · 0h</span>
+          </div>
+        </div>
+
+        <div class="card timeline-card">
+          <div class="timeline-scroll" id="day-timeline-container"></div>
+        </div>
+      </section>
+
+      <!-- ==================== VUE MOIS ==================== -->
+      <section id="view-month" class="view">
+        <div class="toolbar no-print">
+          <div class="date-nav">
+            <button class="btn-icon" id="month-prev" type="button" title="Mois précédent">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <button class="btn btn-secondary btn-sm" id="month-today" type="button">Mois actuel</button>
+            <span class="date-label" id="month-label">Décembre 2026</span>
+            <button class="btn-icon" id="month-next" type="button" title="Mois suivant">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+          <div class="toolbar-actions">
+            <button class="btn btn-secondary btn-sm" id="btn-export-month-csv" type="button">
+              Exporter le mois (.csv)
+            </button>
+          </div>
+        </div>
+
+        <div class="grid-card">
+          <div class="grid-scroll">
+            <table class="month-table" id="month-table">
+              <thead id="month-table-head"></thead>
+              <tbody id="month-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VUE ÉQUIPE ==================== -->
+      <section id="view-team" class="view">
+        <div class="section-header">
+          <div>
+            <h2>Gestion de l'équipe</h2>
+            <p class="section-sub">Configurez les postes, contrats hebdomadaires et couleurs de vos employés.</p>
+          </div>
+          <button class="btn btn-primary" id="btn-add-employee" type="button">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Ajouter un employé
+          </button>
+        </div>
+
+        <div class="team-grid" id="team-grid"></div>
+      </section>
+
+      <!-- ==================== VUE MODÈLES & RÉGLAGES ==================== -->
+      <section id="view-settings" class="view">
+        <div class="settings-layout">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 id="settings-company-title">Paramètres de l'entreprise</h2>
+                <p class="section-sub">Personnalisez le nom et les règles d'alerte de l'entreprise actuellement sélectionnée.</p>
+              </div>
+            </div>
+            <form id="settings-form" class="form-grid">
+              <div class="form-field form-span-2">
+                <label for="setting-name">Nom de l'entreprise</label>
+                <input type="text" id="setting-name" placeholder="Ex. Bistro du Parc, Magasin Centre…" />
+              </div>
+              <div class="form-field">
+                <label for="setting-open-hour">Heure de début de journée (timeline)</label>
+                <input type="number" id="setting-open-hour" min="0" max="22" step="1" />
+              </div>
+              <div class="form-field">
+                <label for="setting-close-hour">Heure de fin de journée (timeline)</label>
+                <input type="number" id="setting-close-hour" min="2" max="24" step="1" />
+              </div>
+              <div class="form-field">
+                <label for="setting-min-staff">Effectif minimum souhaité / jour</label>
+                <input type="number" id="setting-min-staff" min="0" max="50" step="1" />
+              </div>
+              <div class="form-field">
+                <label for="setting-min-rest">Repos minimal entre 2 jours (heures)</label>
+                <input type="number" id="setting-min-rest" min="0" max="24" step="0.5" />
+              </div>
+              <div class="form-field">
+                <label for="setting-max-week">Durée max. hebdomadaire (heures)</label>
+                <input type="number" id="setting-max-week" min="1" max="80" step="1" />
+              </div>
+              <div class="form-field">
+                <label for="setting-max-day">Durée max. journalière (heures)</label>
+                <input type="number" id="setting-max-day" min="1" max="24" step="0.5" />
+              </div>
+              <div class="form-span-2 form-actions-inline">
+                <button type="submit" class="btn btn-primary">Enregistrer les réglages</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Modèles de créneaux & absences</h2>
+                <p class="section-sub">Utilisables en 1 clic dans le pinceau rapide et l'éditeur.</p>
+              </div>
+              <button class="btn btn-secondary btn-sm" id="btn-add-template" type="button">+ Nouveau modèle</button>
+            </div>
+            <div class="templates-list" id="templates-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Stockage local & sauvegarde</h2>
+                <p class="section-sub">Ce site fonctionne 100 % hors ligne sans base de données externe.</p>
+              </div>
+            </div>
+            <div class="storage-info" id="storage-info"></div>
+            <div class="storage-actions">
+              <button class="btn btn-secondary" id="btn-settings-export" type="button">Télécharger une sauvegarde (.json)</button>
+              <button class="btn btn-secondary" id="btn-settings-import" type="button">Restaurer depuis un fichier (.json)</button>
+              <button class="btn btn-danger-outline" id="btn-factory-reset" type="button">Réinitialiser toutes les données</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== MODALE ÉDITION CRÉNEAU ==================== -->
+  <div class="modal-backdrop" id="shift-modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="shift-modal-title">
+      <div class="modal-header">
+        <div>
+          <h3 id="shift-modal-title">Modifier le créneau</h3>
+          <p class="modal-subtitle" id="shift-modal-subtitle"></p>
+        </div>
+        <button class="btn-icon" type="button" data-close-modal="shift-modal" aria-label="Fermer">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="quick-templates-section">
+          <span class="field-label">Choix rapide</span>
+          <div class="quick-templates-grid" id="modal-quick-templates"></div>
+        </div>
+
+        <div class="segmented-control" role="tablist">
+          <button type="button" class="seg-btn active" data-entry-type="shift">Créneau travaillé</button>
+          <button type="button" class="seg-btn" data-entry-type="absence">Repos / Absence</button>
+        </div>
+
+        <form id="shift-form">
+          <div id="shift-fields">
+            <div class="form-row-2">
+              <div class="form-field">
+                <label for="shift-label">Libellé</label>
+                <input type="text" id="shift-label" placeholder="Ex. Matin, Journée, Soir…" maxlength="24" />
+              </div>
+              <div class="form-field">
+                <label for="shift-color">Couleur</label>
+                <div class="color-picker-row">
+                  <input type="color" id="shift-color" value="#2563eb" />
+                  <div class="color-swatches" id="shift-color-swatches"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="segment-box">
+              <div class="segment-box-header">
+                <span>Horaires</span>
+                <label class="checkbox-inline">
+                  <input type="checkbox" id="shift-split-toggle" />
+                  Coupure (2 créneaux)
+                </label>
+              </div>
+              <div class="form-row-2">
+                <div class="form-field">
+                  <label for="shift-start-1">Début</label>
+                  <input type="time" id="shift-start-1" value="09:00" />
+                </div>
+                <div class="form-field">
+                  <label for="shift-end-1">Fin</label>
+                  <input type="time" id="shift-end-1" value="17:00" />
+                </div>
+              </div>
+              <div class="form-row-2" id="shift-seg2-row" hidden>
+                <div class="form-field">
+                  <label for="shift-start-2">Reprise</label>
+                  <input type="time" id="shift-start-2" value="16:00" />
+                </div>
+                <div class="form-field">
+                  <label for="shift-end-2">Fin 2</label>
+                  <input type="time" id="shift-end-2" value="20:00" />
+                </div>
+              </div>
+              <div class="form-row-2 break-row">
+                <div class="form-field">
+                  <label for="shift-break-start">Début de pause (optionnel)</label>
+                  <input type="time" id="shift-break-start" />
+                </div>
+                <div class="form-field">
+                  <label for="shift-break">Durée pause non payée (min)</label>
+                  <input type="number" id="shift-break" min="0" max="240" step="5" value="30" />
+                </div>
+              </div>
+              <div class="duration-preview" id="shift-duration-preview">
+                Temps effectif : <strong>7h30</strong>
+              </div>
+            </div>
+          </div>
+
+          <div id="absence-fields" hidden>
+            <div class="form-row-2">
+              <div class="form-field">
+                <label for="absence-type">Motif</label>
+                <select id="absence-type">
+                  <option value="OFF">Repos</option>
+                  <option value="CP">Congé payé</option>
+                  <option value="MAL">Arrêt maladie</option>
+                  <option value="REC">Récupération</option>
+                  <option value="FOR">Formation</option>
+                  <option value="ABS">Absence autorisée</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="absence-color">Couleur</label>
+                <input type="color" id="absence-color" value="#64748b" />
+              </div>
+            </div>
+            <div class="form-field" id="absence-hours-wrap">
+              <label for="absence-hours">Heures comptabilisées (optionnel, ex. formation)</label>
+              <input type="number" id="absence-hours" min="0" max="12" step="0.5" value="0" />
+            </div>
+          </div>
+
+          <div class="form-field" style="margin-top:12px;">
+            <label for="shift-note">Note / poste occupé (optionnel)</label>
+            <input type="text" id="shift-note" placeholder="Ex. Ouverture, caisse, réserve…" maxlength="80" />
+          </div>
+
+          <div class="form-field" style="margin-top:12px;">
+            <label class="checkbox-inline">
+              <input type="checkbox" id="shift-apply-week" />
+              Appliquer aussi aux autres jours ouvrés de cette semaine (lun–ven)
+            </label>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger-outline" id="btn-delete-shift">Supprimer</button>
+        <div class="modal-footer-right">
+          <button type="button" class="btn btn-secondary" data-close-modal="shift-modal">Annuler</button>
+          <button type="button" class="btn btn-primary" id="btn-save-shift">Enregistrer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALE EMPLOYÉ ==================== -->
+  <div class="modal-backdrop" id="employee-modal" hidden>
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="employee-modal-title">
+      <div class="modal-header">
+        <h3 id="employee-modal-title">Modifier l'employé</h3>
+        <button class="btn-icon" type="button" data-close-modal="employee-modal" aria-label="Fermer">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="employee-form" class="modal-body">
+        <div class="form-field">
+          <label for="emp-name">Prénom / Nom *</label>
+          <input type="text" id="emp-name" required maxlength="40" />
+        </div>
+        <div class="form-field" style="margin-top:12px;">
+          <label for="emp-role">Poste / fonction</label>
+          <input type="text" id="emp-role" placeholder="Ex. Vendeur, Serveur, Responsable…" maxlength="40" />
+        </div>
+        <div class="form-row-2" style="margin-top:12px;">
+          <div class="form-field">
+            <label for="emp-contract">Contrat hebdo (h)</label>
+            <input type="number" id="emp-contract" min="1" max="60" step="0.5" value="35" required />
+          </div>
+          <div class="form-field">
+            <label for="emp-color">Couleur</label>
+            <input type="color" id="emp-color" value="#2563eb" />
+          </div>
+        </div>
+        <div class="form-field" style="margin-top:12px;">
+          <label for="emp-phone">Téléphone (optionnel)</label>
+          <input type="tel" id="emp-phone" placeholder="06 00 00 00 00" maxlength="30" />
+        </div>
+        <div class="form-field" style="margin-top:12px;">
+          <label for="emp-email">Email (optionnel)</label>
+          <input type="email" id="emp-email" placeholder="prenom@exemple.fr" maxlength="80" />
+        </div>
+      </form>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger-outline" id="btn-delete-employee">Supprimer</button>
+        <div class="modal-footer-right">
+          <button type="button" class="btn btn-secondary" data-close-modal="employee-modal">Annuler</button>
+          <button type="button" class="btn btn-primary" id="btn-save-employee">Enregistrer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALE MODÈLE ==================== -->
+  <div class="modal-backdrop" id="template-modal" hidden>
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="template-modal-title">
+      <div class="modal-header">
+        <h3 id="template-modal-title">Modèle de créneau</h3>
+        <button class="btn-icon" type="button" data-close-modal="template-modal" aria-label="Fermer">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="template-form" class="modal-body">
+        <div class="form-row-2">
+          <div class="form-field">
+            <label for="tpl-label">Nom *</label>
+            <input type="text" id="tpl-label" required maxlength="20" placeholder="Ex. Matin" />
+          </div>
+          <div class="form-field">
+            <label for="tpl-color">Couleur</label>
+            <input type="color" id="tpl-color" value="#2563eb" />
+          </div>
+        </div>
+        <div class="form-field" style="margin-top:12px;">
+          <label for="tpl-type">Type</label>
+          <select id="tpl-type">
+            <option value="shift">Créneau travaillé</option>
+            <option value="absence">Repos / Absence</option>
+          </select>
+        </div>
+        <div id="tpl-shift-fields" style="margin-top:12px;">
+          <div class="form-row-2">
+            <div class="form-field">
+              <label for="tpl-start-1">Début</label>
+              <input type="time" id="tpl-start-1" value="08:00" />
+            </div>
+            <div class="form-field">
+              <label for="tpl-end-1">Fin</label>
+              <input type="time" id="tpl-end-1" value="15:00" />
+            </div>
+          </div>
+          <label class="checkbox-inline" style="margin-top:8px;">
+            <input type="checkbox" id="tpl-split-toggle" />
+            Coupure (2 créneaux)
+          </label>
+          <div class="form-row-2" id="tpl-seg2-row" hidden style="margin-top:8px;">
+            <div class="form-field">
+              <label for="tpl-start-2">Reprise</label>
+              <input type="time" id="tpl-start-2" value="16:00" />
+            </div>
+            <div class="form-field">
+              <label for="tpl-end-2">Fin 2</label>
+              <input type="time" id="tpl-end-2" value="20:00" />
+            </div>
+          </div>
+          <div class="form-row-2 break-row" style="margin-top:10px;">
+            <div class="form-field">
+              <label for="tpl-break-start">Début de pause</label>
+              <input type="time" id="tpl-break-start" />
+            </div>
+            <div class="form-field">
+              <label for="tpl-break">Durée pause (min)</label>
+              <input type="number" id="tpl-break" min="0" max="240" step="5" value="0" />
+            </div>
+          </div>
+        </div>
+        <div id="tpl-absence-fields" hidden style="margin-top:12px;">
+          <div class="form-row-2">
+            <div class="form-field">
+              <label for="tpl-abs-code">Code court</label>
+              <input type="text" id="tpl-abs-code" maxlength="5" placeholder="CP" />
+            </div>
+            <div class="form-field">
+              <label for="tpl-abs-hours">Heures comptées</label>
+              <input type="number" id="tpl-abs-hours" min="0" max="12" step="0.5" value="0" />
+            </div>
+          </div>
+        </div>
+      </form>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger-outline" id="btn-delete-template">Supprimer</button>
+        <div class="modal-footer-right">
+          <button type="button" class="btn btn-secondary" data-close-modal="template-modal">Annuler</button>
+          <button type="button" class="btn btn-primary" id="btn-save-template">Enregistrer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notifications Toast -->
+  <div class="toast-container no-print" id="toast-container" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
