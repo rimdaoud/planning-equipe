@@ -1,0 +1,14 @@
+{
+  "name": "planning-equipe-api",
+  "version": "1.0.0",
+  "description": "API synchronisée Azure Functions (Node.js v4) pour Planning Équipe",
+  "type": "module",
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@azure/functions": "^4.5.0",
+    "@azure/storage-blob": "^12.24.0"
+  }
+}
